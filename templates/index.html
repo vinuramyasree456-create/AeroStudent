@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroStudent - Student Management Portal</title>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <!-- Dashboard Header -->
+    <header class="dashboard-header">
+        <div class="title-section">
+            <h1>AeroStudent</h1>
+            <p>Advanced Student Record & Attendance Registry</p>
+        </div>
+        
+        <!-- Live Stat Badges -->
+        <div class="stats-container">
+            <div class="stat-badge primary">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <div class="stat-info">
+                    <span class="stat-label">Total Students</span>
+                    <span class="stat-value" id="stat-total-students">0</span>
+                </div>
+            </div>
+            <div class="stat-badge success">
+                <i class="fa-solid fa-calendar-check"></i>
+                <div class="stat-info">
+                    <span class="stat-label">Attendance Avg</span>
+                    <span class="stat-value" id="stat-avg-attendance">0%</span>
+                </div>
+            </div>
+            <div class="stat-badge info">
+                <i class="fa-solid fa-code-pull-request"></i>
+                <div class="stat-info">
+                    <span class="stat-label">Queue Size</span>
+                    <span class="stat-value" id="stat-queue-size">0</span>
+                </div>
+            </div>
+            <div class="stat-badge warning">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <div class="stat-info">
+                    <span class="stat-label">Deleted Stack</span>
+                    <span class="stat-value" id="stat-stack-size">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Grid Dashboard -->
+    <main class="dashboard-grid">
+        
+        <!-- LEFT COLUMN: Control Panel & Forms -->
+        <div class="left-column">
+            
+            <!-- Student CRUD Form -->
+            <section class="glass-card" id="student-form-section">
+                <h2 class="panel-title"><i class="fa-solid fa-user-pen"></i>Student Records</h2>
+                
+                <div class="form-group">
+                    <label for="student-id">Student ID</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-id-card"></i>
+                        <input type="number" id="student-id" placeholder="e.g. 101" min="1">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="student-name">Full Name</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="student-name" placeholder="e.g. John Doe">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="student-age">Age</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-cake-candles"></i>
+                        <input type="number" id="student-age" placeholder="e.g. 20" min="5" max="100">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="student-course">Course</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-book"></i>
+                        <input type="text" id="student-course" placeholder="e.g. Python Programming">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="student-marks">Marks (%)</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-square-poll-vertical"></i>
+                        <input type="number" id="student-marks" placeholder="e.g. 88.5" min="0" max="100" step="0.1">
+                    </div>
+                </div>
+
+                <!-- Action Button Grid -->
+                <div class="btn-grid">
+                    <button id="btn-new" class="btn btn-new" title="Clear form fields"><i class="fa-solid fa-file-circle-plus"></i>New</button>
+                    <button id="btn-create" class="btn btn-create" title="Create student record"><i class="fa-solid fa-plus"></i>Create</button>
+                    <button id="btn-update" class="btn btn-update" title="Update existing record"><i class="fa-solid fa-pen-to-square"></i>Update</button>
+                    <button id="btn-delete" class="btn btn-delete" title="Delete student record"><i class="fa-solid fa-trash"></i>Delete</button>
+                </div>
+            </section>
+
+            <!-- Exact Lookup Panel -->
+            <section class="glass-card" id="lookup-section">
+                <h2 class="panel-title"><i class="fa-solid fa-magnifying-glass-chart"></i>Details Lookup</h2>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                    Find and display complete student details by matching both Name and ID.
+                </p>
+
+                <div class="form-group">
+                    <label for="lookup-id">Student ID</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-id-card"></i>
+                        <input type="number" id="lookup-id" placeholder="Exact ID">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="lookup-name">Student Name</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="lookup-name" placeholder="Exact Name">
+                    </div>
+                </div>
+
+                <button id="btn-lookup" class="btn btn-search"><i class="fa-solid fa-search"></i>Search Details</button>
+
+                <!-- Lookup Output Display -->
+                <div id="lookup-result" class="lookup-result">
+                    <div class="lookup-detail-row">
+                        <span class="lookup-label">ID</span>
+                        <span class="lookup-value highlight" id="lookup-out-id">-</span>
+                    </div>
+                    <div class="lookup-detail-row">
+                        <span class="lookup-label">Name</span>
+                        <span class="lookup-value" id="lookup-out-name">-</span>
+                    </div>
+                    <div class="lookup-detail-row">
+                        <span class="lookup-label">Age</span>
+                        <span class="lookup-value" id="lookup-out-age">-</span>
+                    </div>
+                    <div class="lookup-detail-row">
+                        <span class="lookup-label">Course</span>
+                        <span class="lookup-value highlight" id="lookup-out-course">-</span>
+                    </div>
+                    <div class="lookup-detail-row">
+                        <span class="lookup-label">Marks</span>
+                        <span class="lookup-value" id="lookup-out-marks">-</span>
+                    </div>
+                    <div class="lookup-detail-row">
+                        <span class="lookup-label">Attendance Rate</span>
+                        <span class="lookup-value" id="lookup-out-att-rate">-</span>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- RIGHT COLUMN: Interactive Tabs & Data Views -->
+        <div class="right-column glass-card">
+            
+            <!-- Navigation Tabs -->
+            <nav class="tabs-header">
+                <button class="tab-btn active" data-tab="directory-tab">
+                    <i class="fa-solid fa-users"></i>Directory
+                </button>
+                <button class="tab-btn" data-tab="attendance-tab">
+                    <i class="fa-solid fa-clipboard-user"></i>Attendance
+                </button>
+                <button class="tab-btn" data-tab="queue-tab">
+                    <i class="fa-solid fa-clock"></i>Requests Queue
+                </button>
+                <button class="tab-btn" data-tab="stack-tab">
+                    <i class="fa-solid fa-rotate-left"></i>Undo History
+                </button>
+            </nav>
+
+            <!-- TAB 1: Student Directory -->
+            <div id="directory-tab" class="tab-content active">
+                <div class="table-controls">
+                    <div class="search-bar">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="dir-search-input" placeholder="Search by name or ID...">
+                    </div>
+                    
+                    <select id="dir-sort-select" class="sort-select">
+                        <option value="">Sort By (None)</option>
+                        <option value="id-asc">ID (Low to High)</option>
+                        <option value="id-desc">ID (High to Low)</option>
+                        <option value="name-asc">Name (A-Z)</option>
+                        <option value="name-desc">Name (Z-A)</option>
+                        <option value="marks-asc">Marks (Low to High)</option>
+                        <option value="marks-desc">Marks (High to Low)</option>
+                    </select>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Course</th>
+                                <th>Marks</th>
+                                <th>Attendance</th>
+                            </tr>
+                        </thead>
+                        <tbody id="student-table-body">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 2: Attendance Management -->
+            <div id="attendance-tab" class="tab-content">
+                <div class="attendance-layout">
+                    <!-- Left: Attendance Form -->
+                    <div class="attendance-form">
+                        <h3 style="font-size: 1rem; margin-bottom: 0.5rem; color: var(--text-secondary)">Mark Daily Attendance</h3>
+                        
+                        <div class="form-group">
+                            <label for="att-student-id">Select Student</label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-graduation-cap"></i>
+                                <select id="att-student-id">
+                                    <option value="">-- Choose Student --</option>
+                                    <!-- Populated via JS -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="att-date">Date</label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-calendar"></i>
+                                <input type="date" id="att-date">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="att-status">Status</label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-circle-question"></i>
+                                <select id="att-status">
+                                    <option value="Present">Present</option>
+                                    <option value="Absent">Absent</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button id="btn-mark-attendance" class="btn btn-create" style="margin-top: 0.5rem; width: 100%;">
+                            <i class="fa-solid fa-check"></i>Record Attendance
+                        </button>
+                    </div>
+
+                    <!-- Right: Selected Student Attendance Report -->
+                    <div class="attendance-report-card">
+                        <h3 style="font-size: 1.05rem; margin-bottom: 0.25rem;" id="att-rep-title">Attendance Summary</h3>
+                        <p style="font-size: 0.8rem; color: var(--text-muted);">Select a student in the dropdown to load report</p>
+                        
+                        <div class="attendance-stats-row">
+                            <div class="att-stat info">
+                                <div class="stat-label">Rate</div>
+                                <div class="att-stat-val" id="att-rep-rate">0%</div>
+                            </div>
+                            <div class="att-stat success">
+                                <div class="stat-label">Present</div>
+                                <div class="att-stat-val" id="att-rep-present">0</div>
+                            </div>
+                            <div class="att-stat danger">
+                                <div class="stat-label">Absent</div>
+                                <div class="att-stat-val" id="att-rep-absent">0</div>
+                            </div>
+                        </div>
+
+                        <h4 style="font-size: 0.9rem; margin-top: 1rem; color: var(--text-secondary);">Attendance History</h4>
+                        <div class="attendance-history-list" id="att-rep-history">
+                            <div class="empty-state" style="padding: 1.5rem 0;">
+                                <i class="fa-solid fa-list-check" style="font-size: 1.2rem;"></i>
+                                No records loaded
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: Requests Queue -->
+            <div id="queue-tab" class="tab-content">
+                <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.5rem;">
+                    
+                    <!-- File New Request -->
+                    <div>
+                        <h3 style="font-size: 1rem; margin-bottom: 1rem; color: var(--text-secondary)">File Student Request</h3>
+                        <div class="form-group">
+                            <label for="queue-student-id">Student ID</label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-id-card"></i>
+                                <input type="number" id="queue-student-id" placeholder="Student ID">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="queue-request-type">Request Type</label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-list-check"></i>
+                                <select id="queue-request-type">
+                                    <option value="Course Registration">Course Registration</option>
+                                    <option value="Grade Review Request">Grade Review Request</option>
+                                    <option value="Attendance Appeal">Attendance Appeal</option>
+                                    <option value="General Support">General Support</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="queue-details">Details</label>
+                            <textarea id="queue-details" rows="3" placeholder="Explain the request details here..." 
+                                style="width: 100%; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 0.6rem; color: #fff; font-size: 0.85rem; resize: none; outline: none;"></textarea>
+                        </div>
+
+                        <button id="btn-enqueue" class="btn btn-new" style="width: 100%;"><i class="fa-solid fa-paper-plane"></i>Enqueue Request</button>
+                    </div>
+
+                    <!-- Pending Requests (FIFO Queue View) -->
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <h3 style="font-size: 1rem; color: var(--text-secondary)">Requests Queue (FIFO)</h3>
+                            <button id="btn-dequeue" class="btn btn-update" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">
+                                <i class="fa-solid fa-forward-step"></i>Process Request
+                            </button>
+                        </div>
+                        <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 1rem;">
+                            Requests are processed in the order they are submitted.
+                        </p>
+
+                        <div class="queue-list" id="queue-container">
+                            <!-- Filled dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: Deletion History Stack -->
+            <div id="stack-tab" class="tab-content">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <h3 style="font-size: 1rem; color: var(--text-secondary)">Deletion History Stack (LIFO)</h3>
+                    <button id="btn-undo" class="btn btn-warning" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; background: rgba(245, 158, 11, 0.1); color: var(--warning); border-color: rgba(245, 158, 11, 0.2);">
+                        <i class="fa-solid fa-arrow-rotate-left"></i>Undo Last Delete
+                    </button>
+                </div>
+                <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 1rem;">
+                    Displays deleted student records. Press Undo to restore the most recently deleted student.
+                </p>
+
+                <div class="stack-list" id="stack-container">
+                    <!-- Filled dynamically -->
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Global Alert Banner -->
+    <div id="alert-banner" class="alert-banner">
+        <i id="alert-icon" class="fa-solid fa-circle-info"></i>
+        <span id="alert-message">Status update...</span>
+    </div>
+
+    <!-- Custom JavaScript Logic -->
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
